@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Asistente Simplefibra - Remastered Ultimate</title>
+    <style>
+        :root{--primary:#00d2ff;--secondary:#2f3542;--bg-color:#e9ebee;--sidebar-width:260px;--text-dark:#2f3542;--success:#2ed573}
+        body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;margin:0;padding:0;display:flex;height:100vh;background-color:var(--bg-color);overflow:hidden}
+        .sidebar{width:var(--sidebar-width);background-color:var(--secondary);color:white;display:flex;flex-direction:column;padding-top:15px;flex-shrink:0;box-shadow:2px 0 5px rgba(0,0,0,0.1);animation:slideInLeft 0.8s cubic-bezier(0.2,0.8,0.2,1) forwards;opacity:0}
+        .sidebar h2{text-align:center;font-size:1.2rem;margin-bottom:20px;color:#ced6e0;line-height:1.4}
+        .bcv-container{background:rgba(255,255,255,0.1);margin:0 15px 20px 15px;padding:15px;border-radius:8px;text-align:center}
+        .bcv-label{display:block;font-size:0.85rem;margin-bottom:8px;color:#dfe4ea;font-weight:bold}
+        .bcv-input{width:80%;padding:8px;border-radius:4px;border:none;text-align:center;font-weight:bold;color:var(--text-dark)}
+        .nav-btn{background:none;border:none;color:#a4b0be;padding:15px 20px;text-align:left;cursor:pointer;font-size:0.95rem;font-weight:bold;transition:0.3s;border-left:4px solid transparent}
+        .nav-btn:hover,.nav-btn.active{background-color:#57606f;color:white;border-left-color:var(--primary)}
+        .main-content{flex-grow:1;padding:20px;overflow-y:auto;position:relative;animation:fadeInContent 1.2s ease forwards;opacity:0}
+        @keyframes slideInLeft{from{transform:translateX(-100%);opacity:0}to{transform:translateX(0);opacity:1}}
+        @keyframes fadeInContent{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        .tab-content{display:none;animation:fadeIn 0.3s}
+        .tab-content.active{display:block}
+        .bubble-container{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:15px;padding-bottom:40px}
+        .bubble{background:white;border-left:5px solid var(--primary);padding:15px;border-radius:4px;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,0.05);transition:transform 0.1s,background-color 0.2s}
+        .bubble:hover{transform:translateY(-2px);background-color:#f1f2f6}
+        .bubble:active{transform:scale(0.98)}
+        .bubble-title{font-size:0.8rem;font-weight:bold;color:#57606f;text-transform:uppercase;margin-bottom:8px}
+        .bubble-text{font-size:0.95rem;color:var(--text-dark);white-space:pre-wrap}
+        .procesos-header{background:var(--secondary);padding:20px;border-radius:8px;margin-bottom:20px;color:white;display:flex;align-items:center;gap:15px}
+        select{padding:10px;font-size:1rem;border-radius:4px;border:none;flex-grow:1;font-family:'Segoe UI',sans-serif}
+        .procesos-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:20px;height:calc(100vh - 180px);padding-bottom:40px}
+        .panel-box{background:white;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #ddd;min-height:200px}
+        .panel-header{padding:10px 15px;font-weight:bold;font-size:0.9rem;border-bottom:1px solid #eee}
+        .ph-blue{background:#e9ebee;color:#2980b9;border-top:3px solid #2980b9}
+        .ph-orange{background:#e9ebee;color:#d35400;border-top:3px solid #d35400}
+        .ph-green{background:#e9ebee;color:#27ae60;border-top:3px solid #27ae60}
+        .panel-content{padding:15px;flex-grow:1;overflow-y:auto;white-space:pre-wrap;font-family:'Consolas',monospace;font-size:0.9rem;color:#333}
+        .copy-btn-large{background-color:#2ecc71;color:white;border:none;padding:10px;font-weight:bold;cursor:pointer;text-align:center;width:100%;font-size:1rem}
+        .copy-btn-large:hover{background-color:#27ae60}
+        .email-controls{background:white;padding:20px;border-radius:8px;margin-bottom:20px;display:flex;gap:20px;align-items:center;border-left:5px solid var(--primary);box-shadow:0 2px 5px rgba(0,0,0,0.05)}
+        .input-group{display:flex;flex-direction:column;flex:1}
+        .input-group label{font-size:0.85rem;font-weight:bold;color:#57606f;margin-bottom:5px}
+        .input-group input,.input-group select{padding:10px;border:1px solid #ddd;border-radius:4px;font-size:1rem;background:white}
+        .email-layout{display:grid;grid-template-columns:300px 1fr;gap:20px;height:calc(100vh - 250px)}
+        .email-list{background:white;border-radius:8px;overflow-y:auto;border:1px solid #ddd}
+        .email-btn{width:100%;text-align:left;padding:15px;background:none;border:none;border-bottom:1px solid #eee;cursor:pointer;font-size:0.9rem;font-weight:bold;color:#2f3542;transition:0.2s}
+        .email-btn:hover{background-color:#f1f2f6}
+        .email-btn.active{background-color:#e3f2fd;color:var(--primary);border-left:4px solid var(--primary)}
+        .email-preview-box{display:flex;flex-direction:column;background:white;border-radius:8px;border:1px solid #ddd;overflow:hidden}
+        .email-textarea{flex-grow:1;width:100%;border:none;padding:20px;font-family:'Segoe UI',sans-serif;font-size:1rem;resize:none;outline:none;box-sizing:border-box}
+        #toast{visibility:hidden;min-width:250px;background-color:#333;color:#fff;text-align:center;border-radius:4px;padding:16px;position:fixed;z-index:3000;left:50%;bottom:30px;transform:translateX(-50%);font-size:17px}
+        #toast.show{visibility:visible;animation:fadein 0.5s,fadeout 0.5s 2.5s}
+        @keyframes fadein{from{bottom:0;opacity:0}to{bottom:30px;opacity:1}}
+        @keyframes fadeout{from{bottom:30px;opacity:1}to{bottom:0;opacity:0}}
+        #introScreen{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(to bottom,rgba(0,0,0,0.2),rgba(0,0,0,0.9)),url('fondo.png');background-size:cover;background-position:center;background-color:#000;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;z-index:2000;padding-bottom:80px;color:white;transition:opacity 0.8s ease,transform 0.8s ease}
+        .intro-text-container{text-align:center;margin-bottom:40px;text-shadow:0 0 20px #00d2ff;animation:slideUpText 1s ease-out}
+        .intro-title{font-size:3.5rem;font-weight:900;margin:0;color:#fff;text-transform:uppercase;letter-spacing:4px}
+        .intro-subtitle{font-size:1.4rem;color:#00d2ff;margin-top:10px;font-weight:bold;letter-spacing:6px;text-transform:uppercase}
+        .enter-btn-neon{background:transparent;color:#00d2ff;border:2px solid #00d2ff;padding:15px 60px;font-size:1.2rem;font-weight:bold;cursor:pointer;text-transform:uppercase;letter-spacing:3px;border-radius:50px;box-shadow:0 0 20px rgba(0,210,255,0.3);transition:all 0.3s cubic-bezier(0.25,0.8,0.25,1);backdrop-filter:blur(4px);animation:pulseBtn 2s infinite}
+        .enter-btn-neon:hover{background:#00d2ff;color:#000;box-shadow:0 0 50px rgba(0,210,255,0.8);transform:translateY(-5px)}
+        @keyframes slideUpText{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes pulseBtn{0%{box-shadow:0 0 20px rgba(0,210,255,0.3)}50%{box-shadow:0 0 35px rgba(0,210,255,0.6)}100%{box-shadow:0 0 20px rgba(0,210,255,0.3)}}
+        #nameOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.92);justify-content:center;align-items:center;z-index:1000;opacity:0;transition:opacity 0.6s ease,transform 0.6s cubic-bezier(0.4,0,0.2,1)}
+        .overlay-hidden{opacity:0 !important;transform:scale(1.1);pointer-events:none}
+        .overlay-visible{opacity:1 !important}
+        .name-box{background:white;padding:40px;border-radius:15px;text-align:center;width:380px;box-shadow:0 20px 50px rgba(0,0,0,0.6);border:1px solid #444;transform:scale(0.95);animation:popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275) forwards}
+        @keyframes popIn{to{transform:scale(1)}}
+        .name-box h3{margin-top:0;color:var(--secondary);font-size:1.5rem;margin-bottom:20px}
+        .name-box input{width:100%;padding:12px;margin:10px 0 20px 0;box-sizing:border-box;border:2px solid #ddd;border-radius:8px;font-size:1rem;transition:0.3s}
+        .name-box input:focus{border-color:var(--primary);outline:none}
+        .name-box button{background:var(--primary);color:#000;border:none;padding:15px 25px;cursor:pointer;border-radius:8px;font-size:1.1rem;width:100%;font-weight:900;text-transform:uppercase;transition:0.3s}
+        .name-box button:hover{background-color:#00b8e6;transform:scale(1.02)}
+    </style>
+</head>
+<body>
+    <div id="introScreen">
+        <div class="intro-text-container">
+            <div class="intro-title">BIENVENIDO</div>
+            <div class="intro-subtitle">FUI REMASTERIZADO</div>
+        </div>
+        <button class="enter-btn-neon" onclick="_enterApp()">INGRESAR AL SISTEMA</button>
+    </div>
+    <div id="nameOverlay">
+        <div class="name-box">
+            <h3>ASISTENTE SIMPLEFIBRA</h3>
+            <p style="margin-bottom:5px;text-align:left;font-size:0.9rem;font-weight:bold;color:#555">Su Nombre:</p>
+            <input type="text" id="agentNameInput" placeholder="Ej: Agente Samuel">
+            <p style="margin-bottom:5px;text-align:left;font-size:0.9rem;font-weight:bold;color:#555">Tasa BCV de Inicio de Mes:</p>
+            <input type="number" step="0.01" id="bcvInitialInput" placeholder="Ej: 36.50">
+            <button onclick="_startShift()">INICIAR TURNO</button>
+        </div>
+    </div>
+    <div class="sidebar">
+        <h2>ASISTENTE SIMPLEFIBRA<br><span style="font-size:0.6em;font-weight:normal;opacity:0.7">v3.1 Ultimate Edition</span></h2>
+        <div class="bcv-container">
+            <label class="bcv-label">TASA BCV (Bs):</label>
+            <input type="number" id="bcvSidebarInput" class="bcv-input" value="1.00" step="0.01" onchange="_b()">
+        </div>
+        <button class="nav-btn active" onclick="_c('saludo')">👋 Saludo y Atención</button>
+        <button class="nav-btn" onclick="_c('correos')">📧 Generador Correos</button>
+        <button class="nav-btn" onclick="_c('procesos')">📋 Guía de Procesos</button>
+        <button class="nav-btn" onclick="_c('pagos')">💰 Pagos y Recargas</button>
+        <button class="nav-btn" onclick="_c('soporte')">🛠️ Soporte Técnico</button>
+        <button class="nav-btn" onclick="_c('estatus')">📊 Estatus y Cond.</button>
+        <button class="nav-btn" onclick="_c('planes')">📄 Planes (Precios)</button>
+        <div style="margin-top:auto;padding:20px;font-size:0.8rem;color:#7f8c8d;text-align:center">Dev: Samuel Pacheco</div>
+    </div>
+    <div class="main-content">
+        <div id="saludo" class="tab-content active">
+            <h2 style="color:var(--secondary);border-bottom:2px solid #ddd;padding-bottom:10px">SALUDO Y ATENCIÓN</h2>
+            <div class="bubble-container" id="container-saludo"></div>
+        </div>
+        <div id="correos" class="tab-content">
+            <h2 style="color:var(--secondary);border-bottom:2px solid #ddd;padding-bottom:10px">GENERADOR DE CORREOS</h2>
+            <div class="email-controls">
+                <div class="input-group" style="flex:0 0 100px">
+                    <label>TRATO:</label>
+                    <select id="emailTitle" onchange="_d()">
+                        <option value="Sr.">Sr.</option>
+                        <option value="Sra.">Sra.</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>NOMBRE DEL CLIENTE:</label>
+                    <input type="text" id="emailClientName" placeholder="Ej: Juan Pérez" onkeyup="_d()">
+                </div>
+                <div class="input-group">
+                    <label>NÚMERO DE TICKET:</label>
+                    <input type="text" id="emailTicketNum" placeholder="Ej: 123456" onkeyup="_d()">
+                </div>
+            </div>
+            <div class="email-layout">
+                <div class="email-list" id="emailTemplateList"></div>
+                <div class="email-preview-box">
+                    <div class="panel-header ph-blue">VISTA PREVIA DEL CORREO (LISTO PARA COPIAR)</div>
+                    <textarea id="emailOutput" class="email-textarea" readonly placeholder="Seleccione una plantilla de la izquierda..."></textarea>
+                    <button class="copy-btn-large" onclick="_e()">📋 COPIAR CORREO</button>
+                </div>
+            </div>
+        </div>
+        <div id="procesos" class="tab-content">
+            <div class="procesos-header">
+                <span style="font-weight:bold">SELECCIONE EL CASO:</span>
+                <select id="procesoSelector" onchange="_f()">
+                    <option value="" disabled selected>-- Busque el caso aquí --</option>
+                </select>
+            </div>
+            <div class="procesos-grid">
+                <div class="panel-box">
+                    <div class="panel-header ph-blue">1. PASO A PASO TÉCNICO</div>
+                    <div class="panel-content" id="view-pasos" style="color:#555">Seleccione un caso arriba para ver las instrucciones.</div>
+                </div>
+                <div class="panel-box" style="grid-row:span 2">
+                    <div class="panel-header ph-green">3. PLANILLA (PARA TICKET)</div>
+                    <button class="copy-btn-large" onclick="_g()">📋 COPIAR PLANILLA</button>
+                    <div class="panel-content" id="view-planilla" style="background-color:#f0fff4">La planilla aparecerá aquí lista para copiar.</div>
+                </div>
+                <div class="panel-box">
+                    <div class="panel-header ph-orange">2. CÓMO ESCALAR</div>
+                    <div class="panel-content" id="view-escalar" style="background-color:#fffaf0">Instrucciones de escalamiento.</div>
+                </div>
+            </div>
+        </div>
+        <div id="pagos" class="tab-content">
+            <h2 style="color:var(--secondary);border-bottom:2px solid #ddd;padding-bottom:10px">PAGOS Y RECARGAS</h2>
+            <div class="bubble-container" id="container-pagos"></div>
+        </div>
+        <div id="soporte" class="tab-content">
+            <h2 style="color:var(--secondary);border-bottom:2px solid #ddd;padding-bottom:10px">SOPORTE TÉCNICO</h2>
+            <div class="bubble-container" id="container-soporte"></div>
+        </div>
+        <div id="estatus" class="tab-content">
+            <h2 style="color:var(--secondary);border-bottom:2px solid #ddd;padding-bottom:10px">ESTATUS Y CONDICIONES</h2>
+            <div class="bubble-container" id="container-estatus"></div>
+        </div>
+        <div id="planes" class="tab-content">
+            <h2 style="color:var(--secondary);border-bottom:2px solid #ddd;padding-bottom:10px">PLANES (ALQUILER Y COMPRA)</h2>
+            <p style="color:#666;margin-bottom:20px">*Los precios en Bolívares se actualizan automáticamente según la tasa BCV ingresada en el menú.</p>
+            <div class="bubble-container" id="container-planes"></div>
+        </div>
+    </div>
+    <div id="toast">✅ ¡Texto copiado al portapapeles!</div>
+    <script>
+        document.oncontextmenu=function(){return false};document.onkeydown=function(e){if(e.keyCode==123||(e.ctrlKey&&e.shiftKey&&e.keyCode==73)||(e.ctrlKey&&e.keyCode==85))return false};
+        function _enterApp(){const i=document.getElementById("introScreen"),o=document.getElementById("nameOverlay");i.style.opacity="0";i.style.transform="scale(1.1)";setTimeout(()=>{i.style.display="none";o.style.display="flex";setTimeout(()=>{o.classList.add("overlay-visible")},50)},800)}
+        function _startShift(){const v=document.getElementById("agentNameInput").value,r=document.getElementById("bcvInitialInput").value;if(v.trim()!=="")_n=v;if(r&&parseFloat(r)>0){_r=parseFloat(r);document.getElementById("bcvSidebarInput").value=_r.toFixed(2)}const o=document.getElementById("nameOverlay");o.classList.remove("overlay-visible");o.classList.add("overlay-hidden");setTimeout(()=>{o.style.display="none";_xe();const s=document.getElementById("procesoSelector");Object.keys(_dProc).sort().forEach(k=>{const op=document.createElement("option");op.value=k;op.textContent=k;s.appendChild(op)});_x6()},600)}
+        let _n="Agente Simplefibra",_r=1,_cur="";
+        function _h(e){return e.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})}
+        function _i(e){const t=e*_r;return `${e.toFixed(2)} $ (${_h(t)} Bs)`}
+        const _emps = {
+            "SIN CONEXION": `¡Saludos!\n\n¡Buen día! {titulo} {cliente}, le damos la bienvenida al servicio de Simplefibra, espero que se encuentre muy bien el día de hoy.\n😃\n\nNos comunicamos con usted a través de su número de contacto registrado; sin embargo, no fue posible establecer una comunicación efectiva.\n\nEl motivo de nuestro contacto es validar si el inconveniente con su conexión a internet persiste.\nPuede comunicarse por nuestros canales de atención en línea.\n\nSu solicitud queda registrada bajo el número de Ticket: {ticket}\n\nRecuerde que para ser atendido por cualquiera de nuestros agentes de atención al cliente, debe seleccionar Simplefibra e ingresar la palabra "Soporte" dentro de nuestros canales de atención en línea.\nNuestros canales de atención son: www.simple.com.ve, WhatsApp: +58 414-7467531, SMS: 887, 77999 y Telegram: @SimpatyChatBot.`,
+            "FALLA MASIVA": `¡Saludos!\n\n¡Buen día! {titulo} {cliente}, le damos la bienvenida al servicio de Simplefibra, espero que se encuentre muy bien el día de hoy.\n😃\n\nNos comunicamos con usted para informarle que la interrupción de su servicio se debe a una afectación técnica general detectada en su zona de residencia.\nQueremos darle la tranquilidad de que nuestro equipo de especialistas ya se encuentra trabajando en el sitio para solucionar esta incidencia a la brevedad posible.\nLamentamos profundamente los inconvenientes que esto pueda causarle y agradecemos su valiosa paciencia mientras restablecemos la conexión\n\nSu solicitud queda registrada bajo el número de Ticket: {ticket}\n\nRecuerde que para ser atendido por cualquiera de nuestros agentes de atención al cliente, debe seleccionar Simplefibra e ingresar la palabra "Soporte" dentro de nuestros canales de atención en línea.\nNuestros canales de atención son: www.simple.com.ve, WhatsApp: +58 414-7467531, SMS: 887, 77999 y Telegram: @SimpatyChatBot.`,
+            "INFORMAR SALDO": `¡Saludos!\n\n¡Buen día! {titulo} {cliente}, le damos la bienvenida al servicio de Simplefibra, espero que se encuentre muy bien el día de hoy.\n😃\n\nNos comunicamos con usted para informarle su saldo\n\nSALDO QUE INDICA SIMPATY\n\nSi posee alguna falla, inconveniente con su servicio de internet o necesita información sobre su cuenta, puede comunicarse por nuestros canales de atención en línea.\nSu solicitud queda registrada bajo el número de Ticket: {ticket}\n\nRecuerde que para ser atendido por cualquiera de nuestros agentes de atención al cliente, debe seleccionar Simplefibra e ingresar la palabra "Soporte" dentro de nuestros canales de atención en línea.\nNuestros canales de atención son: www.simple.com.ve, WhatsApp: +58 414-7467531, SMS: 887, 77999 y Telegram: @SimpatyChatBot.`,
+            "WALLET A WALLET": `¡Saludos!\n\n¡Buen día! {titulo} {cliente}, le damos la bienvenida al servicio de Simplefibra, espero que se encuentre muy bien el día de hoy.\n😃\n\nNos comunicamos con usted para indicarle que su saldo ya fue acreditado al monedero correcto.\n\n🛑 Tienes Bs. [MONTO_AQUI], a favor.\n\nSu solicitud queda registrada bajo el número de Ticket: {ticket}\n\nRecuerde que para ser atendido por cualquiera de nuestros agentes de atención al cliente, debe seleccionar Simplefibra e ingresar la palabra "Soporte" dentro de nuestros canales de atención en línea.\nNuestros canales de atención son: www.simple.com.ve, WhatsApp: +58 414-7467531, SMS: 887, 77999 y Telegram: @SimpatyChatBot.`,
+            "REPOSICION DE DIAS": `¡Saludos!\n\n¡Buen día! {titulo} {cliente}, le damos la bienvenida al servicio de Simplefibra, espero que se encuentre muy bien el día de hoy.\n😃\n\nNos comunicamos con usted para informarle que la reposición de saldo por los días que estuvo sin conexión ya ha sido acreditada exitosamente en su monedero.\n\n🛑 Tienes Bs. [MONTO_AQUI], a favor.\n\nSu solicitud queda registrada bajo el número de Ticket: {ticket}\n\nRecuerde que para ser atendido por cualquiera de nuestros agentes de atención al cliente, debe seleccionar Simplefibra e ingresar la palabra "Soporte" dentro de nuestros canales de atención en línea.\nNuestros canales de atención son: www.simple.com.ve, WhatsApp: +58 414-7467531, SMS: 887, 77999 y Telegram: @SimpatyChatBot.`,
+            "RETIRO DEL SERVICIO": `¡Saludos!\n\n¡Buen día! {titulo} {cliente}, le damos la bienvenida al servicio de Simplefibra, espero que se encuentre muy bien el día de hoy.\n😃\n\nNos comunicamos con usted en relación a su solicitud de retiro del servicio. Intentamos contactarle pero no tuvimos éxito.\nSi desea continuar con el proceso, puede comunicarse por nuestros canales de atención en línea.\nSu solicitud queda registrada bajo el número de Ticket: {ticket}\n\nRecuerde que para ser atendido por cualquiera de nuestros agentes de atención al cliente, debe seleccionar Simplefibra e ingresar la palabra "Soporte" dentro de nuestros canales de atención en línea.\nNuestros canales de atención son: www.simple.com.ve, WhatsApp: +58 414-7467531, SMS: 887, 77999 y Telegram: @SimpatyChatBot.`,
+            "CORREO GENERAL": `¡Saludos!\n\n¡Buen día! {titulo} {cliente}, le damos la bienvenida al servicio de Simplefibra, espero que se encuentre muy bien el día de hoy.\n😃\n\nNos comunicamos con usted para indicarle que si posee alguna falla, inconveniente con su servicio de internet o necesita información sobre su cuenta, puede comunicarse por nuestros canales de atención en línea.\nSu solicitud queda registrada bajo el número de Ticket: {ticket}\n\nRecuerde que para ser atendido por cualquiera de nuestros agentes de atención al cliente, debe seleccionar Simplefibra e ingresar la palabra "Soporte" dentro de nuestros canales de atención en línea.\nNuestros canales de atención son: www.simple.com.ve, WhatsApp: +58 414-7467531, SMS: 887, 77999 y Telegram: @SimpatyChatBot.`
+        };
+        function _gd(){return[{title:"--- PLANES ALQUILER ---",text:"Costos de plan alquiler"},{title:"50 Mbps (Alquiler)",text:`Plan de 50 Mbps:\nPor 7 días el costo es de ${_i(8.5)}\nPor 15 días el costo es de ${_i(18)}\nPor 30 días el costo es de ${_i(31)}`},{title:"100 Mbps (Alquiler)",text:`Plan de 100 Mbps:\nPor 7 días el costo es de ${_i(10)}\nPor 15 días el costo es de ${_i(20)}\nPor 30 días el costo es de ${_i(34.99)}`},{title:"200 Mbps (Alquiler)",text:`Plan de 200 Mbps:\nPor 7 días el costo es de ${_i(10.75)}\nPor 15 días el costo es de ${_i(22.8)}\nPor 30 días el costo es de ${_i(37.99)}`},{title:"300 Mbps (Alquiler)",text:`Plan de 300 Mbps:\nPor 7 días el costo es de ${_i(11.3)}\nPor 15 días el costo es de ${_i(23.99)}\nPor 30 días el costo es de ${_i(39.99)}`},{title:"400 Mbps (Alquiler)",text:`Plan de 400 Mbps:\nPor 7 días el costo es de ${_i(11.85)}\nPor 15 días el costo es de ${_i(25.2)}\nPor 30 días el costo es de ${_i(41.99)}`},{title:"500 Mbps (Alquiler)",text:`Plan de 500 Mbps:\nPor 7 días el costo es de ${_i(14.1)}\nPor 15 días el costo es de ${_i(30)}\nPor 30 días el costo es de ${_i(49.99)}`},{title:"600 Mbps (Alquiler)",text:`Plan de 600 Mbps:\nPor 7 días el costo es de ${_i(15.5)}\nPor 15 días el costo es de ${_i(33)}\nPor 30 días el costo es de ${_i(54.99)}`},{title:"800 Mbps (Alquiler)",text:`Plan de 800 Mbps:\nPor 7 días el costo es de ${_i(22.5)}\nPor 15 días el costo es de ${_i(48)}\nPor 30 días el costo es de ${_i(79.99)}`},{title:"1000 Mbps (Alquiler)",text:`Plan de 1000 Mbps:\nPor 7 días el costo es de ${_i(26.7)}\nPor 15 días el costo es de ${_i(57)}\nPor 30 días el costo es de ${_i(94.99)}`},{title:"--- PLANES COMPRA ---",text:"Costos de plan compra"},{title:"50 Mbps (Compra)",text:`Plan de 50 Mbps:\nPor 7 días el costo es de ${_i(7)}\nPor 15 días el costo es de ${_i(15)}\nPor 30 días el costo es de ${_i(26)}`},{title:"100 Mbps (Compra)",text:`Plan de 100 Mbps:\nPor 7 días el costo es de ${_i(8.5)}\nPor 15 días el costo es de ${_i(17)}\nPor 30 días el costo es de ${_i(29.99)}`},{title:"200 Mbps (Compra)",text:`Plan de 200 Mbps:\nPor 7 días el costo es de ${_i(9.25)}\nPor 15 días el costo es de ${_i(19.8)}\nPor 30 días el costo es de ${_i(32.99)}`},{title:"300 Mbps (Compra)",text:`Plan de 300 Mbps:\nPor 7 días el costo es de ${_i(9.8)}\nPor 15 días el costo es de ${_i(20.99)}\nPor 30 días el costo es de ${_i(34.99)}`},{title:"400 Mbps (Compra)",text:`Plan de 400 Mbps:\nPor 7 días el costo es de ${_i(10.35)}\nPor 15 días el costo es de ${_i(22.2)}\nPor 30 días el costo es de ${_i(36.99)}`},{title:"500 Mbps (Compra)",text:`Plan de 500 Mbps:\nPor 7 días el costo es de ${_i(12.6)}\nPor 15 días el costo es de ${_i(27)}\nPor 30 días el costo es de ${_i(44.99)}`},{title:"600 Mbps (Compra)",text:`Plan de 600 Mbps:\nPor 7 días el costo es de ${_i(14)}\nPor 15 días el costo es de ${_i(30)}\nPor 30 días el costo es de ${_i(49.99)}`},{title:"800 Mbps (Compra)",text:`Plan de 800 Mbps:\nPor 7 días el costo es de ${_i(21)}\nPor 15 días el costo es de ${_i(45)}\nPor 30 días el costo es de ${_i(74.99)}`},{title:"1000 Mbps (Compra)",text:`Plan de 1000 Mbps:\nPor 7 días el costo es de ${_i(25.2)}\nPor 15 días el costo es de ${_i(54)}\nPor 30 días el costo es de ${_i(89.99)}`}]}
+        function _tx(e){return e.replace("{self.nombre_asesor}",_n)}
+        const _dSal = [
+            {title:"Saludo Inicial", text:"Buen día. Bienvenido al servicio de Simplefibra, mi nombre es: {self.nombre_asesor}. ¿En qué le puedo ayudar?"},
+            {title:"Solicitud Cédula", text:"De acuerdo, Sra. para validar la información, indíqueme la cédula del titular del servicio de Simplefibra sin espacios y sin puntos, por favor."},
+            {title:"Espera (Validando)", text:"Gracias por el tiempo de espera, sigo validando información, por favor no se desconecte."},
+            {title:"Espera (Verificando)", text:"Permítame un momento en línea, voy a verificar la información, por favor no se desconecte."},
+            {title:"Espera (Revisando)", text:"Estoy revisando su caso a detalle. Por favor, no cierre el chat; me tomará un momento procesar la información, pero sigo aquí con usted."},
+            {title:"Espera (Ajuste)", text:"Deme un momento, por favor; estoy procesando el ajuste en su cuenta. Manténgase en línea para confirmarle el éxito del proceso"},
+            {title:"Espera (Modificación)", text:"Permítame un momento por favor, no se retire mientras se realiza la modificación."},
+            {title:"Adicional (¿Algo más?)", text:"Sra. ¿Algo más en lo que le pueda ayudar?"},
+            {title:"Adicional (Otra duda)", text:"Sra. ¿Tiene alguna otra duda o hay algo adicional en lo que pueda apoyarle el día de hoy?"},
+            {title:"Adicional (Otro requerimiento)", text:"Sra. ¿Hay algún otro requerimiento que desee consultar?"},
+            {title:"Adicional (Disposición)", text:"Sra. Quedo a su entera disposición, ¿tiene alguna otra inquietud en la que pueda apoyarle?"},
+            {title:"Adicional (Pendiente)", text:"Sra., ¿Quedó alguna duda pendiente que desee aclarar?"},
+            {title:"Aviso Inactividad", text:"Sabemos que tu tiempo es muy valioso. ⏰ Si aún estás en línea, por favor, envía un mensaje para que podamos seguir ayudándote. Recuerda que si no hay actividad en 5 minutos, este chat se cerrará. ➡️ ¡Avísanos que sigues aquí!"},
+            {title:"Cierre Inactividad", text:"Esta conversación se cerrará debido a la inactividad presentada. Si necesitas algo más, estamos a tu disposición en cualquier momento. Recuerda comunicarte por nuestros canales de atención; www.simple.com.ve, WhatsApp: +58 414-7467531, SMS: 887 y Telegram: @SimpatyChatBot. ¡Que tengas un feliz día! 😉"},
+            {title:"No puedo escuchar Audios", text:"Disculpe, en este momento no me es posible escuchar audios. Por favor, ¿podría escribirme?"}
+        ];
+        const _dPag = [
+            {title:"Confirmar Método", text:"Con gusto le ayudo a verificar su pago. Para ello, ¿podría indicarme cuál fue el método de recarga que utilizó?"},
+            {title:"Confirmar Número (Pago Móvil)", text:"En caso de haber realizado un Pago Móvil, ¿me podría confirmar desde qué número lo envió? Asimismo, por favor verifique si el pago se efectuó desde el número:"},
+            {title:"Datos Pago Móvil BNC", text:"Recarga tu servicio de Simplefibra 📶 con pago móvil a los siguientes datos:\n\nBanco: BNC\nNúmero: 04143427200\nRIF: J302597005\n\n📍 Si tienes registrado tu número como frecuente, tus pagos se harán de manera automática"},
+            {title:"Recarga Express (Instrucciones)", text:`Paso a paso para reportarlo manualmente por Recarga Express.\n1. Ingresa al portal: https://ipaymentgateway.simple.com.ve/Pages/Business/HomePage.aspx\n2. Identifícate: Ingresa el correo electrónico, monto y selecciona Venezuela.\n3. Opción de Reporte: Haz clic en "Reportar pago" (⚠️ No selecciones "Recargar servicio").\n4. Método de Pago: Selecciona Pago Móvil o Transferencia.\n5. Datos: Completa la información solicitada.\n💡 Importante:\n* Pago Móvil: Ingresa el número desde el cual enviaste y la fecha exacta del pago.\n* Transferencia: Verifica los últimos 4 dígitos de referencia y la fecha exacta.`},
+            {title:"Datos Bancarios Simplefibra", text:"Pago móvil:\n\nRIF: J302597005\nBanco Nacional de Crédito (BNC)\nCelular: 04143427200\n\nTransferencia\n\nRIF: J302597005\nBanco Nacional de Crédito (BNC)\nN° de Cuenta: 01910098712198419686\n\nDepósito en Efectivo:\n\nRIF: J302597005\nBanco Fondo Común (BFC)\nN° de Cuenta: 01510100811001259829"},
+            {title:"Explicación Costos BCV", text:"Sra., me permito explicarle cómo se gestionan los costos:\n* Sobre el Precio de su Plan: El costo se fija según la tasa BCV del primer día del mes y se mantiene congelado durante todo ese mes.\n* Sobre sus Abonos Anticipados: Si desea realizar pagos para meses futuros, el dinero se guarda en su monedero a la tasa del día en que realice la transacción.\nNota: Al momento del cobro del próximo mes, el sistema tomará el saldo disponible según la tasa vigente de ese nuevo periodo."}
+        ];
+        const _dSop = [
+            {title:"Descarte conexión - Reinicio Nokia", text:"Por favor, desconecte el Router de la electricidad por 15 segundos y los enciende nuevamente. No es necesario desconectar los cables de fibra, solo apagar y encender para validar si solventa la falla."},
+            {title:"Descarte conexión - Reinicio TPlink", text:"Por favor, desconecte el Router y la ONU de la electricidad por 15 segundos y los enciende nuevamente. No es necesario desconectar los cables de fibra, solo apagar y encender para validar si solventa la falla."},
+            {title:"Descarte conexión 1 (patch cord)", text:"Por favor, desconecte con mucho cuidado el cable con la punta de color verde, que está conectado al router y lo conecta nuevamente verificado que haga doble click en la conexión. Cuando lo realice, por favor valide si puede navegar."},
+            {title:"Descarte conexión 2 (patch cord)", text:"Para continuar con los descartes, por favor Sr/a. XXX, realice lo siguiente:\n\n1. Ubique el cable con la punta de color verde que está conectado en la parte posterior del equipo.\n2. Sujételo solo por la parte verde del conector, sin tirar del cable directamente.\n3. Retírelo con cuidado del router.\n4. Vuelva a conectarlo suavemente, asegurándose de que encaje bien.\nEscuchará dos pequeños “clicks” cuando esté correctamente conectado.\n\nMe indica cuando ya lo haya realizado, por favor."},
+            {title:"Soporte fotos - Luces del router", text:"Por favor, envíe una foto del estado de las luces del router."},
+            {title:"Soporte fotos - Parte trasera", text:"Por favor, envíe una foto del cableado que está conectado en la parte trasera del router y de los seriales del mismo."},
+            {title:"Sondeo - Falla eléctrica", text:"¿Hubo algun evento que pudo ocasionar la falla, presentó un corte en su servicio eléctrico recientemente, o antes de este contacto?"},
+            {title:"Sondeo - Cables en buen estado", text:"¿Verificó que los cables estén bien conectados en el puerto del router y en buen estado? Puede indicarme si estan rotos o doblados, por favor."},
+            {title:"Sondeo - Primer contacto", text:"Por favor, ¿puede indicarme si es primera vez que se contacta reportando la falla?"},
+            {title:"Sondeo - Movimiento incorrecto", text:"Por favor, ¿puede indicarme si movió el router del lugar original de su instalación?"},
+            {title:"Escalamiento al NOC", text:"Sr./Sra XXX. Debido a que la falla persiste, se enviará su caso al departamento técnico con el fin de solventar el inconveniente lo más pronto posible. Le pedimos disculpas por las molestias ocasionadas, estamos comprometidos con solventar sus inconvenientes.\n\nPara garantizar una comunicación efectiva, le agradeceríamos que nos proporcione números de contacto adicionales o alternativos, en caso de que no logremos ubicarle por los ya registrados."},
+            {title:"Escalamiento NOC / Soporte - Tiempo", text:"Se realizarán pruebas en el transcurso de la tarde. Cuando el departamento técnico nos envíe una respuesta de su caso, nos comunicaremos con usted para validar si solventó la falla. En el caso de ser necesario, los técnicos se comunicaran con usted para agendar los detalles de una visita técnica."}
+        ];
+        const _dEst = [
+            {title:"Servicio Desconectado", text:"Debido a que el servicio se encuentra desconectado actualmente, no cuenta con una fecha de corte fija. Al momento de realizar la activación, el sistema le asignará automáticamente su nueva fecha de vencimiento."},
+            {title:"Fecha Renovación Variable", text:"Su fecha de renovación no es fija. Debido a que el plan cubre un periodo de 30 días exactos, la fecha variará dependiendo de cuántos días tenga el mes en curso."},
+            {title:"Abonos y Protección", text:"Puede realizar abonos previos para asegurar su renovación. Su monedero está protegido contra la devaluación, ya que el saldo se resguarda a la tasa del día en que realiza el pago."},
+            {title:"Reconexión Manual (Saldo)", text:"Sra., le informo sobre el estado de su reconexión:\nAl recargar el monto exacto, el sistema puede presentar errores de activación por decimales.\n💡 Recomendación: Le sugerimos mantener siempre un saldo a favor (ej. 1 Bs).\nPara solucionar su caso actual, ¿cómo desea proceder?\nOpción A: Realizar una recarga mínima para completar el saldo y activar.\nOpción B: Que yo inicie la gestión de un reporte de reconexión manual."},
+            {title:"Cuenta Gris (Cancelada)", text:"Le informo que su servicio fue cancelado definitivamente debido a la falta de pago durante un periodo de 2 a 3 meses. Si usted desea reactivar el servicio en el futuro, deberá esperar a ser contactado por nuestro equipo para la recolección del equipo actual. Por favor, indíquenos dos números de contacto actualizados."},
+            {title:"Condiciones Promoción", text:"Para mantener este beneficio:\n* Continuidad: Evitar la desconexión por falta de pago anula el descuento.\n* Condiciones: Durante estos 3 meses, no se podrán realizar cambios en el plan de 200 Mbps ni en la vigencia de 30 días.\n* Ciclo: Su periodo es de 30 días exactos. En meses de 31 días la fecha se adelanta un día.\n¿Tiene alguna duda sobre estos puntos?"},
+            {title:"Aviso Reducción Velocidad", text:"De acuerdo, le informo que en este momento usted cuenta con el beneficio de doble velocidad. Tome en cuenta que, al realizar el cambio para reducir su plan a *** Mbps, esta promoción se desactivará automáticamente. ¿Desea que procedamos con el cambio o prefiere mantener su velocidad actual?"},
+            {title:"Reglas Cambio de Plan", text:"Para reducir su plan, puede pagar después. Sin embargo, para aumentar su plan, el sistema requiere que cuente con el saldo a favor previo en su monedero para permitir el cambio."},
+            {title:"Info General Costos", text:"Sra., con gusto le brindo la información sobre los costos de su plan. Tenga en cuenta que el cálculo en Bolívares se realiza según la tasa oficial del BCV del primer día del mes, la cual se mantiene fija para su facturación durante todo el periodo en curso."}
+        ];
+        const _dProc = {
+            "NO TENGO INTERNET": {
+                pasos: `1) Ver que está activo en CRM y 815.\n2) Preguntar si está frente a los equipos para hacer pruebas.\n3) Hacer descartes por fallas de conexión.\n3.1) Si las luces del router 2.4 y 5ghz están apagadas, encender las bandas manualmente en Corteca.\n4) Pedirle fotos del Router por delante y detrás.\n5) Preguntar si tuvo fallas de luz.\n6) Si no se solventa, escalar a NOC.`,
+                escalar: `1) Crear un ticket nuevo.\n*Cola: FTTH- ATC Simplefibra.\n*Responsable: Asignarselo a uno mismo.\n*Pegar la plantilla y cargar las imágenes.\n*Enviar el ticket.\n2) Abrir el ticket creado:\n* Rellenar la plantilla informativa con el customer, correo, teléfono y en comentarios colocar: escalado.\n* Clasificar ticket.\n\n3) Cambiar de cola el ticket al NOC.`,
+                planilla: `Información FTTH- Falla de conexión\nCliente:\nCID:\nCédula:\nTeléfono:\nEstado:\nDirección:\nSolicitud: Sin conexión a internet\nObservaciones: Cliente no posee internet.\nLas luces LINK y AUTH están apagadas.\nRevisó los cables y alega que están bien conectados y en buen estado.\nApagó y encendió los equipos, pero la falla persiste.\nID padre:\nDescartes realizados\nNo solventa;\nSoporte efectuado de 1er Nivel\n- Se revisaron las conexiones del cliente y que las mismas no estuvieran incorrectas.\n- Apagó y encendió los equipos, pero la falla persiste.`
+            },
+            "NO ESTA ACTIVO EN 815": {
+                pasos: `1) Ver que este activo en CRM.\n2) Entrar a BNG y validar que este activo tanto en 815 como en 7750.\n3) Si en CRM esta activo, pero en BNG dice: Inactivo/Disable, indicarle al cliente que su servicio se reactivará en el transcurso de la tarde/día/noche.\n4) Una vez finalizado el chat dejar en estado abierto (open) y escalar la solicitud de activación en un sub ticket a la cola: FTTH - Inconveniente con activación automática (815/7750).`,
+                escalar: `COMO ESCALAR CORRECTAMENTE:\nSUB-TICKET A: FTTH - Error activación automática (815/7750)\nEn el sub-ticket creado, se deben adjuntar las siguientes imagenes:\n- Imagen de Wallet con crédito y descuento para activación correspondiente\n- Imagen de Servidor 815 o 7750 en estatus desconectado`,
+                planilla: `Título ticket: Error de activación - 815/7750\nCliente: Nombre Cliente\nCustomer ID: XXXXXXXXX\nComentario: Plataforma dónde no se encuentre activo`
+            },
+            "INTERNET LENTO": {
+                pasos: `1) Entrar a CRM y ver qué plan de navegación tiene.\n2) Entrar en Corteca/aginet.\n3) Pedirle test de velocidad y validar que lo haga con las indicaciones dadas.\n4) Si da bajo el test:\n4.1) Ver si tienes las redes 2.4 y 5G unidas.\n4.2) Si están unidas, separarlas (si el cliente acepta).\n4.3) Ver el tráfico en las redes y realizar cambio de canales.\n4.4) Pedirle que reinicie el equipo.\n5) Volver a pedir test de velocidad.\nSi sigue la falla:\n6) Preguntar si tuvo fallas de luz.\n7) Pedir fotos del router.\n8) Escalar al NOC.`,
+                escalar: `1) Crear un ticket nuevo.\n*Cola: FTTH- ATC Simplefibra.\n*Responsable: Asignarselo a uno mismo.\n*Pegar la plantilla y cargar las imágenes.\n*Enviar el ticket.\n2) Abrir el ticket creado:\n* Rellenar la plantilla informativa con el customer, correo, teléfono y en comentarios colocar: escalado.\n* Clasificar ticket.\n\n3) Cambiar de cola el ticket al NOC.`,
+                planilla: `Información FTTH- Falla de lentitud\nCliente:\nCID:\nCédula:\nTeléfono:\nEstado:\nDirección:\nSolicitud: Lentitud en el internet\nObservaciones: Cliente posee lentitud en el internet.\nRealizó el test de velocidad en la red 5G con un solo dispositivo conectado.\nRevisó los cables y alega que están bien conectados y en buen estado. Alega que no ha presentado falla eléctrica.\nID padre:\nDescartes realizados\nNo solventa; Soporte efectuado de 1er Nivel\n- Se revisaron las conexiones del cliente y que las mismas no estuvieran incorrectas.\n- Se realiza test de velocidad y está por debajo del plan contratado.\nPosee el plan de XXXmbps.`
+            },
+            "CUENTA CANCELADA (Cliente en Gris)": {
+                pasos: `1) Entrar a CRM y ver qué esta cancelado, validar si posee el equipo alquilado.\n2) Validar el drive si es salvable.\n3) En caso de no ser salvable pedirle 2 nros de contactos.`,
+                escalar: `1) Crear un ticket nuevo.\n*Cola: FTTH- ATC Simplefibra.\n*Responsable: Asignarselo a uno mismo.\n*Pegar la plantilla y cargar las imágenes.\n*Enviar el ticket.\n2) Abrir el ticket creado:\n* Rellenar la plantilla informativa con el customer, correo, teléfono y en comentarios colocar: escalado.\n* Clasificar ticket.\n\n3) Cambiar de cola el ticket al FTTH- Retiro del servicio (Cliente cancelado).`,
+                planilla: `Información FTTH- Retiro del servicio (Cliente cancelado)\nCliente:\nCID:\nCédula:\nCorreo:\nDirección:\nTeléfono:\nTelefono alterno:\nFecha:\nDisponibilidad:\nMotivo del retiro:.`
+            },
+            "PROMOCION DESACTIVADA (Saldo errado por Simpaty)": {
+                pasos: `1) Entrar a CRM y ver qué promoción poseía activa.\n2) Validar el saldo recargado.\n3) Solicitar el comprobante del saldo que le brindo Simpaty o le llego por correo.`,
+                escalar: `1) Se envia el caso a traves del Grupo de Whatsapp con las Capturas de Pantalla de evidencias.`,
+                planilla: `Información FTTH- Desconectado por saldo errado por Simpaty\nCliente:\nCID:\nFecha recarga:\nMonto recargado:\nPlan y periodo activo:\nNúmero de ticket:\nBeneficio no activado:.`
+            },
+            "INTERNET INTERMITENTE": {
+                pasos: `1) Entrar en Corteca/aginet.\n2) Validar el canal en el que se encuentra cada red.\n3) Ir a: ''Channel utilization'' y cambiar la modalidad de las bandas a Manual, también, cambiar a un canal menos congestionado.\n4) Realizar un reinicio remoto del equipo en: ''Reboot network device''.\n5) Si el cliente ya tenía la red en ''Manual'' y tiene otros tickets antiguos con dicha falla, escalar al NOC.`,
+                escalar: `1) Crear un ticket nuevo.\n*Cola: FTTH- ATC Simplefibra.\n*Responsable: Asignárselo a uno mismo.\n*Pegar la plantilla y cargar las imágenes.\n*Enviar el ticket.\n2) Abrir el ticket creado:\n* Rellenar la plantilla informativa con el customer, correo, teléfono y en comentarios colocar: escalado.\n* Clasificar ticket.\n\n3) Cambiar de cola el ticket al NOC.`,
+                planilla: `Información FTTH- Falla de intermitencia\nCliente:\nCID:\nCédula:\nTeléfono:\nEstado:\nDirección:\nSolicitud: Caídas constantes del servicio\nObservaciones: Cliente indica que tiene caídas constantes de internet.\nSe realiza cambio de modalidad a Manual y se realizan cambios de canal pero la falla persiste.\nRevisó los cables y alega que están bien conectados y en buen estado. Alega que no ha presentado falla eléctrica.\nID padre:\nDescartes realizados\nNo solventa; Soporte efectuado de 1er Nivel\n- Se revisaron las conexiones del cliente y que las mismas no estuvieran incorrectas.\n- Se realiza cambio de canales, pero la falla persiste.`
+            },
+            "QUIERO REPORTAR UN PAGO": {
+                pasos: `1) Pedirle foto del pago y entrar a CRM.\n2) Ver en ''payments'' si está el pago (con el número de ref).\n3) Posibles escenarios:\n3.1) Si el pago no está acreditado, reportarlo por recarga express.\n3.2) El pago está reportado y el cliente está activo en CRM.\n3.3) El pago no fue suficiente (darle el saldo faltante).\n4) Si no es posible reportar el pago, indicarle al cliente que se escalará su solicitud.\n5) Una vez finalizado el chat dejar en estado ''open'' y escalar el pago en un sub ticket a la cola de: FTTH - Pagos no acreditados.\nNota: Enviar impulso de pago móvil.`,
+                escalar: `1) Crear un sub-ticket en el ticket padre.\nCOLA: *FTTH - Pagos no acreditados.\n* Sin responsable.\n*Pegar la plantilla y cargar las imágenes del error en recarga express y el capture del pago.\n*Enviar el ticket.\n\nSe debe adjuntar las fotos de:\n*Comprobante del pago.\n*Foto del error en recarga express.\nSe debe ver la hora a la que se intento reportar el pago.`,
+                planilla: `Información FTTH-  Pago no reportado\nNombre y apellido:\nCedula de identidad:\nCustomer:\nCorreo con el cual realizo el registro:\nFecha de pago:\nReferencia de pago:\nMonto de pago:\nPlan seleccionado:\nNúmero de telefono de pago:\nBanco Emisor:\nBanco Receptor: BNC\nTipo de pago: Instalación / Recarga\nMétodo de pago: Pago móvil\nSimpleplus:\nPeriodicidad de recarga:`
+            },
+            "QUIERO ACTIVAR SIMPLEPLUS": {
+                pasos: `1) Entrar a CRM y ver que plan tiene.\n2) Indicarle el coste de su plan más el servicio de Simpleplus.\n3) Si el cliente esta activo, debe tener el saldo en wallet equivalente a su plan de navegación más Simpleplus.\nSi esta inactivo, primero realizar el cambio y que luego el cliente recargue.\n5) Una vez listo el cambio, crear un ticket nuevo a la cola de FTTH-Simpleplus para dejar el registro de la solicitud.\n6) Crear el ticket del cambio en CRM.\nNota: Si el cliente esta activo, debe tener en wallet el saldo equivalente al plan que desea adquirir, para realizar el cambio en CRM.`,
+                escalar: `Enviar la planilla de solicitud por el Drive\nCrear un ticket nuevo.\nCola: FTTH - Simpleplus.\n*Responsable: Sin responsable.\n*Pegar la plantilla.\n*Enviar el ticket.`,
+                planilla: `Información FTTH- Activación de Simpleplus\nNombre:\nCustomer:\nCI:\nPlan Actual: xxx Mbps\nPeriocidad Actual: xx días\nPlan Nuevo: xxx Mbps + Simpleplus Mega\nPeriocidad Nueva: xx días\nResultado del Contacto: Cliente solicita activar el servico de Simpleplus`
+            },
+            "QUIERO DESACTIVAR SIMPLEPLUS": {
+                pasos: `1) Entrar a CRM y ver qué plan tiene.\n2) Indicarle el coste de su plan menos el servicio de Simpleplus.\n3) Sondear porque ya no quiere el servicio de Simpleplus y ofrecer mínimo una objeción.\n4) Realizar el cambio en CRM.\n5) Crear el ticket del cambio en el apartado de ''Tickets'' del CRM.\n6) Enviar un ticket nuevo a FTTH - Simpleplus, con la información del cambio realizado.`,
+                escalar: `Enviar la planilla de solicitud por el Drive\nCrear un ticket nuevo.\nCola: FTTH - Simpleplus.\n*Responsable: Sin responsable.\n*Pegar la plantilla.\n*Enviar el ticket.`,
+                planilla: `Información FTTH- Cancelar Simpleplus\nNombre:\nCustomer:\nCI:\nPlan Actual: xxx Mbps + Simpleplus Mega\nPeriocidad Actual: xx días\nPlan Nuevo: xx Mbps\nPeriocidad Nueva: xx días\nSimpleplus: NO.\nResultado del Contacto: Cliente solicita desactivar el servicio de Simpleplus`
+            },
+            "NO PUEDO ENTRAR A NOKIAWIFI / TETHER": {
+                pasos: `1) Entrar al CRM y validar qué equipo tiene el cliente.\n2) Pedirle foto del error que aparece al intentar ingresar.\n3) Si dice usuario o contraseña incorrectos, pedirle que dé click en ''olvide mi contraseña'' y seguir los pasos.\n4.1) Si es de Nokia: si al restablecer la contraseña aún no puede ingresar o le sale un mensaje indicando ''no tener cuenta registrada''.\nPeguntar si desea reiniciar el router de fábrica.\n5) Si acepta, indicar que presione el botón de RESET de la parte de atrás del router por 15 segundos y volver a registrarse a la app (ayudarle en el proceso).\n6) Si no puede registrarse, pedir fotos del error, los seriales del router, y escalar al NOC.\n4.2) Si es de TPLink: Si no logra restablecer la contraseña o ingresar después del cambio, pedir fotos del error en pantalla, los seriales del router y escalar al NOC.\nPor favor envíeme una foto de los seriales de su router.\nPor favor envíeme una foto del error en pantalla.`,
+                escalar: `1) Crear un ticket nuevo.\n*Cola: FTTH- ATC Simplefibra.\n*Responsable: Asignárselo a uno mismo.\n*Pegar la plantilla y cargar las imágenes.\n*Enviar el ticket.\n2) Abrir el ticket creado:\n* Rellenar la plantilla informativa con el customer, correo, teléfono y en comentarios colocar: escalado.\n* Clasificar ticket.\n\n3) Cambiar de cola el ticket al NOC.`,
+                planilla: `Información FTTH- No puede ingresar a Nokia Wifi / Tether\nNombre:\nCustomerID:\nEstado Ubicación:\nSolicitud / falla: Problemas para registrarse en NokiaWifi / Tether\nID padre:\nComentarios: Cliente indica que no puede ingresar a la app de NokiaWifi / Tether\nDescartes realizados\n- Se revisaron las conexiones del cliente y que las mismas no estuvieran incorrectas.\n- Se le indica al cliente que realice un cambio de contraseña, pero no es efectivo.\n- Se reinicia el router de fabrica y se intenta realizar el registro nuevamente, pero la falla persiste.`
+            },
+            "WALLET A WALLET": {
+                pasos: `1) Pedirle foto del pago y entrar a CRM.\n2) Ver en ''payments'' si está el pago (con el número de ref).\n3) Si la recarga no está, copiar el número de referencia y buscar en el CRM el pago en el apartado de ''Payment Transaction ID'' (Si el número de ref no tiene 12 números en total, completar con 0 a la izquierda).\n4) Si el número de ref arroja una suscripción, validar si el pago no se ha consumido en la wallet de la cuenta errónea.\n5) Sondear con el cliente porque el pago cayó en otra cuenta y ofrecer cambiar el número afiliado a pago móvil para que el error no vuelva a ocurrir (esto sí el número del cliente se encuentra afiliado a la cuenta errónea).\n6) Escalar la solicitud en un subticket a la cola de Revisión Supervisor & BO, colocando de responsable al supervisor del turno y adjuntando la foto del comprobante.`,
+                escalar: `Crear un sub-ticket en el ticket de la interacción.\n*Cola: FTTH - Revisión Supervisor & BO.\n*Responsable: Al supervisor o backup de turno.\n*Pegar la plantilla y cargar imagen del comprobante del pago.\n*Enviar el ticket.`,
+                planilla: `Información FTTH- Wallet a Wallet\nCUENTA ERRADA\nCustomer:\nNombre del cliente:\nMonto que se encuentra en wallet: $\nMonto que recargado por el cliente: $ / Bs.\nCUENTA CORRECTA\nCustomer ID:\nNombre del cliente:\nMonto a acreditar al cliente: $ / Bs.\nSe actualizo el pago movil: si / no\nMotivo del pago errado:`
+            },
+            "REEMBOLSO A CUENTA BANCARIA": {
+                pasos: `1) Pedirle foto del pago y entrar a CRM.\n2) Ver en ''payments'' si esta el pago (con el número de ref).\n3) Si el pago se aplico, ver en wallet cuánto queda disponible.\n4) Sacar el cálculo de la wallet en bolívares e indicarle al cliente que el reembolso se hará solo por el saldo que está disponible en su billetera.\n5) Pedir datos de la cuenta bancaria a donde se realizará el reembolso (debe ser el mismo titular que la suscripción de Simplefibra, si el reembolso es a un tercero, pedir la autorización).\n6) Escalar la solicitud en un sub-ticket a la cola de Revisión Supervisor & BO, colocando de responsable al supervisor del turno y adjuntando la foto del comprobante.`,
+                escalar: `Crear un sub-ticket en el ticket de la interacción.\n*Cola: FTTH - Revisión Supervisor & BO.\n*Responsable: Al supervisor o backup de turno.\n*Pegar la plantilla y cargar imagen del comprobante del pago.\n*Enviar el ticket.`,
+                planilla: `Información FTTH- Reembolso a cuenta bancaria\nCliente:\nCustomer:\nC.I:\nCorreo:\nTeléfono:\nMotivo del reembolso:\nCliente:\nC.I:\nBanco:\nNúmero de Cuenta:\nTipo de Cuenta:\nMonto en Wallet: Bs.\n/ $`
+            },
+            "REEMBOLSO POR IMPOSIBILIDAD DE INSTALACIÓN": {
+                pasos: `1) Entrar a CRM y preguntar el motivo del reembolso (debe ser específico).\n2) Pedir datos de la cuenta bancaria a donde se realizará el reembolso (debe ser el mismo titular que la suscripción de Simplefibra, si el reembolso es a un tercero, pedir la autorización).\n3) Solicitar dos números de contacto.\n4) Preguntar el nombre del asesor de ventas que realizó su contrato.\n5) Escalar la solicitud. Una vez finalice el chat, dejarlo abierto y cambiar de cola todo el ticket a la cola de FTTH - Imposibilidad de instalación.\n6) Llenar la planilla que va a Whatsapp y enviarla mencionando al supervisor de turno y al coordinador.`,
+                escalar: `1) Una vez finalizada la interacción, dejar el ticket abierto.\n2) Adjuntar Imágenes.\n*Comprobante del pago (opcional).\n*Carta de autorización y CI de titular y persona autorizada (en casos de terceros).\n3) Cambiar el ticket de cola a: FTTH - Devolución por imposibilidad de instalación`,
+                planilla: `Información FTTH- Imposibilidad de instalación\nDatos del Cliente\nNombre:\nCID:\nCorreo:\nUbicación:\nNúmero de Contacto:\nNúmero Alterno:\nMotivo de la Imposibilidad:\nModalidad del equipo: (alquiler o compra)\nMotivo de la imposibilidad:\nDatos de la cuenta bancaria\nCliente:\nC.I:\nBanco:\nNumero de Cuenta:\nTipo de Cuenta:\nMonto: Bs.\nPara WhatsApp\nID: XXXX\nNúmero de teléfono: xxx\nSolicitud: Reembolso\nMotivo: Inconformidad por espera (Cualquier otro motivo)\nNúmero de ticket:\nFecha de la solicitud:\nQuien solicita: ¿Vendedor/ATR o cliente?`
+            },
+            "REPOSICIÓN POR DÍAS NO DISFRUTADOS": {
+                pasos: `1) Sondear el motivo de la reposición (caída, intermitencia, lentitud, falla masiva...)\n2) Preguntar los días exactos en los que presento la falla (desde el primer día que la presento hasta el día que se solventó).\n3) Buscar en Inbenta en el apartado de ''encontrar tickets'' un ticket escalado al NOC con el reporte de la falla.\n4) Si no hay un ticket escalado al NOC, buscar un ticket donde el cliente haya reportado la falla por ATC.\n5) Escalar la solicitud en un sub-ticket a la cola de Revisión Supervisor & BO, colocando de responsable al supervisor del turno.`,
+                escalar: `Crear un sub-ticket en el ticket de la interacción.\n*Cola: FTTH - Revisión Supervisor & BO\n*Responsable: Al supervisor o backup de turno.\n*Pegar la plantilla.\n*Enviar el ticket.`,
+                planilla: `Información FTTH- Reposición de días no disfrutados\nNombre:\nCustomer ID:\nPlan Contratado:\nPeriodicidad Contratada:\nModalidad del Equipo:\nDías por Reponer:\nExplicación de la Incidencia:\nNúmero de Ticket del Reporte:\nNúmero de Ticket del Escalamiento:\nNúmero de Ticket de la Solicitud de Reposición de Días:`
+            },
+            "RETIRO DEL SERVICIO": {
+                pasos: `1) Sondear el motivo del retiro y ofrecer mínimo una retención (acorde al motivo del retiro).\n2) Si después de la retención el cliente aún se quiere retirar, pedir dos números de contacto.\n3) Escalar la solicitud. Una vez finalice el chat, dejarlo abierto y cambiar de cola todo el ticket a la cola de FTTH-Retención.`,
+                escalar: `1) Una vez finalizada la interacción, dejar el ticket abierto.\n2) Cambiar el ticket de cola a: FTTH – Retención`,
+                planilla: `Información FTTH- Retiro del servicio\nCliente:\nCustomer:\nC.I:\nCorreo:\nTeléfono:\nTelefono alterno:\nMotivo del retiro: `
+            },
+            "MUDANZA DEL SERVICIO": {
+                pasos: `1) Preguntar la nueva dirección a donde se va a mudar.\n2) Entrar a ''Consultar Cobertura'' en la página de Simplefibra y con la dirección suministrada por el cliente, validar si tiene cobertura en del servicio en dicha zona.\n3) Si no tiene cobertura: indicarle al cliente y preguntar si desea retirarse del servicio.\n4) Si desea retirarse, realizar los pasos del retiro del servicio.\n5) Si sí tiene cobertura: Pedir dos números de contacto y escalar la solicitud a ''Otros servicios de Campo'`,
+                escalar: `1) Crear un ticket nuevo.\n*Cola: FTTH- ATC Simplefibra.\n*Responsable: Asignarselo a uno mismo.\n*Pegar la plantilla y cargar las imágenes.\n*Enviar el ticket.\n2) Abrir el ticket creado:\n* Rellenar la plantilla informativa con el customer, correo, teléfono y en comentarios colocar: escalado.\n* Clasificar ticket.\n\n3) Cambiar de cola el ticket al FTTH - Otros Servicios de Campo.\n*Llenar información del ticket en la matriz de reportes en el drive.`,
+                planilla: `Información FTTH- Mudanza\nNombre:\nCustomer:\nCédula:\nCorreo:\nTeléfono:\nTeléfono alterno:\nSolicitud: Desea cambiar su equipo de residencia\nAntigua dirección: (Ver en CRM)\nNueva dirección:`
+            },
+            "CAMBIO DE TITULARIDAD": {
+                pasos: `1) Sondear el motivo del cambio de titular y el parentesco entre ambos.\n2) Si el titular de la cuenta es el que se contacta.\nRealizar tres preguntas de seguridad (es necesario que conteste 3 preguntas bien, si falla una pregunta realizar 1 más, si la falla, no hacer la quinta pregunta, indicarle que se comunique nuevamente).\n3) Si se contacta un tercero, solicitar autorización firmada del titular actual donde autoriza el cambio.\n4) Solicitar datos del nuevo titular (CI, nombre, correo nuevo, teléfono nuevo) y una foto de la cédula de ambos.\n5) Si el cliente ya tiene todos los recaudos, escalar la solicitud.\n6) Escalar la solicitud en un sub-ticket a la cola de Revisión Supervisor & BO, adjuntando las fotos de ambas cédulas y la carta de autorización (si un tercero se comunicó).\nNota: *En caso de que se comunique el titular actual y falle las preguntas de seguridad, no se podrá continuar con la solicitud en la interacción, debe comunicarse nuevamente.\n*En el caso de que el tercero llegue a un hogar y desee adquirir fibra, pero no tiene contacto con el titular de la cuenta, deben retirar equipo y hacer una nueva instalación.`,
+                escalar: `Crear un sub-ticket en el ticket de la interacción.\n*Cola: FTTH - Revisión Supervisor & BO.\n*Responsable: Al supervisor o backup de turno.\n*Pegar la plantilla y adjuntar las imagenes.\n*Enviar el ticket.`,
+                planilla: `Información FTTH- Cambio de titularidad\nTitular actual:\nNombre:\nCustomer:\nCI:\nCorreo:\nTitular nuevo:\nNombre:\nCI:\nCorreo:\nTelefono:`
+            },
+            "CAMBIO DE RAZON SOCIAL": {
+                pasos: `1) Sondear el motivo del cambio de razón social.\n2) Solicitar datos del nuevo titular (CI, nombre, correo nuevo, teléfono nuevo) y preguntar parentesco.\n3) Solicitar la foto del RIF de la empresa, de la cédula del titular actual, de la suscripción y la foto de cédula del nuevo titular.\n4) Solicitar autorización firmada de la empresa donde autoriza el cambio de razón social.\nDicha autorización debe tener el sello o membrete de la empresa.\n5) Si el cliente ya tiene todos los recaudos, escalar la solicitud.\n6) Escalar la solicitud en un sub-ticket a la cola de Revisión Supervisor & BO, colocando de responsable al supervisor del turno y adjuntando las fotos del RIF, cédula y la carta de autorización.\nNota: La solicitud la debe hacer el titular actual de la cuenta.`,
+                escalar: `Crear un sub-ticket en el ticket de la interacción.\n*Cola: FTTH - Revisión Supervisor & BO.\n*Responsable: Al supervisor o backup de turno.\n*Pegar la plantilla y adjuntar las imagenes.\n*Enviar el ticket.`,
+                planilla: `Información FTTH- Cambio de razon social\nTITULAR ACTUAL\nNombre:\nCustomer:\nCI:\nCorreo:\nTITULAR NUEVO:\nNombre:\nCI:\nCorreo:\nTelefono:`
+            },
+            "(LINEA DE APOYO) ACTIVACIÓN DE PROMOCIÓN DEL 25% DE DESCUENTO PARA CLIENTES DE FTTH PARA EL SERVICIO DE DTH": {
+                pasos: `1) Preguntar por correo o CI afiliado a la cuenta de Simplefibra del cliente.\n2) Solicitar apoyo del supervisor de turno para obtener el Customer de la cuenta de DTH a nombre del cliente.\n3) Si ambas suscripciones (FTTH y DTH) estan a nombre del cliente, escalar la solicitud en un ticket nuevo a la cola de ''It Evergent''`,
+                escalar: `1) Crear un ticket nuevo.\n*Cola: IT Evergent\n*Responsable: Sin responsable.\n*Pegar la plantilla.\n*Enviar el ticket.`,
+                planilla: `Promo Cross BU\nCustomer DTH:\nCustomer FTTH:`
+            },
+            "NO PUEDE INGRESAR A SIMPLEPLUS": {
+                pasos: `1) Ver que este activo en CRM y 815.\n2) Validar en CRM que el cliente tiene Simpleplus contratado.\n3) Indicarle que ingrese desde la red a la página de Simpleplus con su correo y contraseña afiliados.\n4) Si no se acuerda de la contraseña o da error, indicarle que dé click en: Olvidé mi contraseña.\n5) Cuando la página lo derive a MiSimple, debe presionar en: ¿Olvidaste tu contraseña?, con su correo afiliado.\n6) Indicarle que ingrese a su correo y siga los pasos para restablecer la contraseña.\n7) Una vez establecida la contraseña, volver a intentar a ingresar a Simpleplus.\nNota: indicar al cliente, que el correo afiliado a Simpleplus, puede ser su correo afiliado a Simplefibra más (+) simple, ejemplo: correo+simple@xxxxx.com`,
+                escalar: `N/A (Soporte de primer nivel)`,
+                planilla: `N/A`
+            },
+            "SIMPLEPLUS NO ESTA ACTIVO": {
+                pasos: `1) Ver que este activo en CRM y 815.\n2) Validar en CRM que el cliente tiene Simpleplus contratado.\n3) Indicarle que ingrese desde la red a la página de Simpleplus con su correo y contraseña afiliados.\n4) Pedirle foto del error en pantalla al intentar ingresar.\n5) Si sale el error: Cuenta inactiva, indicarle al cliente que su servicio se reactivará en el transcurso de la tarde/día/noche.\n6) Una vez finalizado el chat dejar en estado abierto (open) y escalar la solicitud de activación en un sub ticket a la cola: FTTH - Simpleplus\nNota: indicar al cliente, que el correo afiliado a Simpleplus, puede ser su correo afiliado a Simplefibra más (+) simple, ejemplo: correo+simple@xxxxx.com`,
+                escalar: `COMO ESCALAR CORRECTAMENTE\nEn el sub ticket a la cola: FTTH – Simpleplus creado, se deben adjuntar las siguientes imágenes:\n- Imagen de Wallet con crédito y descuento para activación correspondiente\n- Imagen del error en Simpleplus desconectado`,
+                planilla: `Título ticket: Error de activación - Simpleplus\nCliente: Nombre Cliente\nCustomer ID: XXXXXXXXX\nComentario: Servicio de Simpleplus activo en BSS.\nPor favor activar en sistema.`
+            },
+            "SOLICITUD DE CAMBIO DE ALQUILER A COMPRA DE EQUIPO": {
+                pasos: `1) Entrar a CRM.\n2) Ir a ''Products / Packages'' y verificar la modalidad de equipos del cliente y la fecha de corte.\n3) Realizar preguntas de seguridad al cliente.\n4) Validar el modelo del router del cliente: Wifi 5/6 (revisar en link): https://ftthprdappprc01.azurewebsites.net/\n5) Indicarle al cliente el costo de su equipo según el modelo.\n6) Confirmar la solicitud de compra del equipo.\n7) Confirmar el pago del cliente.\n8) Enviarle al cliente los términos y condiciones de la compra del equipo, a su correo afiliado a Simplefibra.\n9) Una vez finalizada la interacción, dejar el ticket padre abierto (OPEN) y escalar la solicitud en un sub-ticket a la cola de FTTH - Cambio de modalidad de equipo.​\nIMPORTANTE:\n* El cliente debe estar activo.\n* Debe estar mínimo a 7 días de su próxima fecha de corte para evitar el cobro de otro mes de alquiler.\n* Los router WiFi 5 tienen el costo de $55\n* Los router WiFi 6 tienen el costo de $75`,
+                escalar: `Crear un sub-ticket en el ticket de la interacción.\n*Cola: FTTH - Cambio de modalidad de equipo.​\n*Responsable: Sin responsable.\n*Pegar la plantilla.\n*Enviar el ticket.`,
+                planilla: `Titulo: Cambio de alquiler a compra\nNombre:\nCustomer:\nCorreo:\nSerial del equipo actual (revisar en link): https://ftthprdappprc01.azurewebsites.net/\nFecha de renovación (próximo corte): ​`
+            }
+        };
+        function _a(){const v=document.getElementById("agentNameInput").value;const r=document.getElementById("bcvInitialInput").value;if(v.trim()!=="")_n=v;if(r&&parseFloat(r)>0){_r=parseFloat(r);document.getElementById("bcvSidebarInput").value=_r.toFixed(2)}document.getElementById("nameOverlay").style.display="none";_xe();const s=document.getElementById("procesoSelector");Object.keys(_dProc).sort().forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;s.appendChild(o)});_x6()}
+        function _b(){const v=parseFloat(document.getElementById("bcvSidebarInput").value);if(v>0){_r=v;_xd(_gd(),"container-planes")}}
+        function _xe(){_xd(_dSal,"container-saludo");_xd(_dPag,"container-pagos");_xd(_dSop,"container-soporte");_xd(_dEst,"container-estatus");_xd(_gd(),"container-planes")}
+        function _x9(t){const e=document.createElement("textarea");e.value=t;document.body.appendChild(e);e.select();document.execCommand("copy");document.body.removeChild(e);const o=document.getElementById("toast");o.className="show";setTimeout(function(){o.className=o.className.replace("show","")},3000)}
+        function _xd(d,c){const e=document.getElementById(c);e.innerHTML="";d.forEach(i=>{const b=document.createElement("div");b.className="bubble";const t=_tx(i.text);b.onclick=()=>_x9(t);b.innerHTML=`<div class="bubble-title">${i.title}</div><div class="bubble-text">${t}</div>`;e.appendChild(b)})}
+        function _c(n){const t=document.getElementsByClassName("tab-content");for(let i=0;i<t.length;i++)t[i].classList.remove("active");const b=document.getElementsByClassName("nav-btn");for(let i=0;i<b.length;i++)b[i].classList.remove("active");document.getElementById(n).classList.add("active");document.querySelectorAll(".nav-btn").forEach(x=>{if(x.getAttribute("onclick").includes(n))x.classList.add("active")})}
+        function _f(){const k=document.getElementById("procesoSelector").value;if(!k)return;const d=_dProc[k];document.getElementById("view-pasos").textContent=d.pasos;document.getElementById("view-escalar").textContent=d.escalar;document.getElementById("view-planilla").textContent=d.planilla}
+        function _g(){const t=document.getElementById("view-planilla").textContent;if(t&&t!=="La planilla aparecerá aquí lista para copiar.")_x9(t)}
+        function _x6(){const l=document.getElementById("emailTemplateList");l.innerHTML="";Object.keys(_emps).forEach(k=>{const b=document.createElement("button");b.className="email-btn";b.textContent=k;b.onclick=function(){document.querySelectorAll(".email-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");_cur=_emps[k];_d()};l.appendChild(b)})}
+        function _d(){if(!_cur)return;const t=document.getElementById("emailTitle").value;const n=document.getElementById("emailClientName").value.trim()||"[NOMBRE CLIENTE]";const k=document.getElementById("emailTicketNum").value.trim()||"[NUMERO TICKET]";let x=_cur.replace(/{titulo}/g,t).replace(/{cliente}/g,n).replace(/{ticket}/g,k);document.getElementById("emailOutput").value=x}
+        function _e(){const t=document.getElementById("emailOutput").value;if(t)_x9(t)}
+    </script>
+</body>
+</html>
